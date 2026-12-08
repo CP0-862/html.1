@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Scientific Calculator</title>
+
+    <style>
+        body {
+            background: #20232e;
+            font-family: Arial;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .calculator {
+            background: #303646;
+            padding: 20px;
+            border-radius: 15px;
+            width: 320px;
+        }
+
+        #display {
+            width: 100%;
+            height: 55px;
+            font-size: 25px;
+            text-align: right;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        button {
+            padding: 16px;
+            font-size: 17px;
+            border: none;
+            border-radius: 8px;
+            background: #586783;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #7889a5;
+        }
+
+        .equal { background: #238b63; }
+        .clear { background: #d9534f; }
+    </style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <input type="text" id="display" readonly>
+
+    <div class="buttons">
+
+        <button onclick="clearDisplay()" class="clear">AC</button>
+        <button onclick="del()">DEL</button>
+        <button onclick="add('(')">(</button>
+        <button onclick="add(')')">)</button>
+
+        <button onclick="add('sin(')">sin</button>
+        <button onclick="add('cos(')">cos</button>
+        <button onclick="add('tan(')">tan</button>
+        <button onclick="add('sqrt(')">√</button>
+
+        <button onclick="add('log(')">log</button>
+        <button onclick="add('ln(')">ln</button>
+        <button onclick="add('pi')">π</button>
+        <button onclick="add('^')">^</button>
+
+        <button onclick="add('7')">7</button>
+        <button onclick="add('8')">8</button>
+        <button onclick="add('9')">9</button>
+        <button onclick="add('/')">÷</button>
+
+        <button onclick="add('4')">4</button>
+        <button onclick="add('5')">5</button>
+        <button onclick="add('6')">6</button>
+        <button onclick="add('*')">×</button>
+
+        <button onclick="add('1')">1</button>
+        <button onclick="add('2')">2</button>
+        <button onclick="add('3')">3</button>
+        <button onclick="add('-')">−</button>
+
+        <button onclick="add('0')">0</button>
+        <button onclick="add('.')">.</button>
+        <button onclick="add('e')">e</button>
+        <button onclick="add('+')">+</button>
+
+        <button onclick="toggleMode()">DEG/RAD</button>
+        <button onclick="add('!')">x!</button>
+        <button onclick="add('%')">%</button>
+        <button onclick="calculate()" class="equal">=</button>
+
+    </div>
+</div>
+
+<script>
+    let degree = true;
+
+    function add(value) {
+        document.getElementById("display").value += value;
+    }
+
+    function clearDisplay() {
+        document.getElementById("display").value = "";
+    }
+
+    function del() {
+        let d = document.getElementById("display");
+        d.value = d.value.slice(0, -1);
+    }
+
+    function toggleMode() {
+        degree = !degree;
+        alert(degree ? "Degree Mode" : "Radian Mode");
+    }
+
+    function factorial(n) {
+        if (!Number.isInteger(n) || n < 0 || n > 170)
+            throw Error("Invalid factorial");
+
+        let result = 1;
+        for (let i = 1; i <= n; i++) {
+            result *= i;
+        }
+        return result;
+    }
+
+    function calculate() {
+        let expr = document.getElementById("display").value;
+
+        try {
+            expr = expr.replace(/\^/g, "**");
+            expr = expr.replace(/\bpi\b/g, "Math.PI");
+            expr = expr.replace(/\be\b/g, "Math.E");
+            expr = expr.replace(/\bsqrt\(/g, "Math.sqrt(");
+            expr = expr.replace(/\blog\(/g, "Math.log10(");
+            expr = expr.replace(/\bln\(/g, "Math.log(");
+
+            expr = expr.replace(/\bsin\(/g,
+                degree ? "Math.sin(Math.PI/180*(" : "Math.sin(");
+
+            expr = expr.replace(/\bcos\(/g,
+                degree ? "Math.cos(Math.PI/180*(" : "Math.cos(");
+
+            expr = expr.replace(/\btan\(/g,
+                degree ? "Math.tan(Math.PI/180*(" : "Math.tan(");
+
+            expr = expr.replace(/(\d+(?:\.\d+)?)!/g,
+                "factorial($1)");
+
+            expr = expr.replace(/(\d+(?:\.\d+)?)%/g,
+                "($1/100)");
+
+            if (!/^[0-9+\-*/().,\sA-Za-z_]*$/.test(expr))
+                throw Error("Invalid input");
+
+            if (/Math\.(?!PI\b|E\b|sin\b|cos\b|tan\b|sqrt\b|log10\b|log\b)/.test(expr))
+                throw Error("Invalid function");
+
+            const result = Function(
+                "factorial",
+                '"use strict"; return (' + expr + ')'
+            )(factorial);
+
+            if (!Number.isFinite(result))
+                throw Error("Invalid result");
+
+            document.getElementById("display").value = result;
+
+        } catch (error) {
+            document.getElementById("display").value = "Error";
+        }
+    }
+</script>
+
+</body>
+</html>
